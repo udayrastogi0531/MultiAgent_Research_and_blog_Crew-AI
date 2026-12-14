@@ -1,54 +1,70 @@
-# ResearchAndBlogCrew Crew
+# Research and Blog Crew
 
-Welcome to the ResearchAndBlogCrew Crew project, powered by [crewAI](https://crewai.com). This template is designed to help you set up a multi-agent AI system with ease, leveraging the powerful and flexible framework provided by crewAI. Our goal is to enable your agents to collaborate effectively on complex tasks, maximizing their collective intelligence and capabilities.
+[All versions](../README.md) · [Sample article](blogs/blog.md) · [Python source](src/research_and_blog_crew/)
 
-## Installation
+Start here to run or edit the two-agent workflow. Give it a topic in Python. The first agent prepares a report, then the second turns that report into an article for beginners.
 
-Ensure you have Python >=3.10 <3.14 installed on your system. This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
+## First run in PowerShell
 
-First, if you haven't already, install uv:
+Use Python 3.10–3.13 and [uv](https://docs.astral.sh/uv/getting-started/installation/). The commands below start in the repository root. Open a fresh terminal if another project’s virtual environment is active.
 
-```bash
-pip install uv
+```powershell
+Set-Location .\research_and_blog_crew
+uv sync --locked --python 3.11
+uv run --locked python -c "from importlib.metadata import version; print(version('crewai'))"
 ```
 
-Next, navigate to your project directory and install the dependencies:
+The [lockfile](uv.lock) selects CrewAI **1.15.52**. The [project dependencies](pyproject.toml) include the LiteLLM and tools extras. Installing those extras makes integrations available. The two agents here have no search tools attached.
 
-(Optional) Lock the dependencies and install them by using the CLI command:
-```bash
-crewai install
-```
-### Customizing
+## Choose a provider
 
-**Add your `OPENAI_API_KEY` into the `.env` file**
+Neither [agent definition](src/research_and_blog_crew/config/agents.yaml) sets an explicit model. Pick one setup below. Use a local `.env` in this folder, keep it out of Git and replace the placeholder in your editor. A live run sends prompts to the provider and may incur usage charges.
 
-- Modify `src/research_and_blog_crew/config/agents.yaml` to define your agents
-- Modify `src/research_and_blog_crew/config/tasks.yaml` to define your tasks
-- Modify `src/research_and_blog_crew/crew.py` to add your own logic, tools and specific args
-- Modify `src/research_and_blog_crew/main.py` to add custom inputs for your agents and tasks
+**OpenAI.** For the default OpenAI setup, add this line to `.env` and keep the existing agent definitions.
 
-## Running the Project
-
-To kickstart your crew of AI agents and begin task execution, run this from the root folder of your project:
-
-```bash
-$ crewai run
+```dotenv
+OPENAI_API_KEY=replace_with_your_key
 ```
 
-This command initializes the research_and_blog_crew Crew, assembling the agents and assigning them tasks as defined in your configuration.
+**Groq.** Put this line in `.env` instead.
 
-This example, unmodified, will run the create a `report.md` file with the output of a research on LLMs in the root folder.
+```dotenv
+GROQ_API_KEY=replace_with_your_key
+```
 
-## Understanding Your Crew
+In [agents.yaml](src/research_and_blog_crew/config/agents.yaml), add an `llm` field under **each** existing agent at the same indentation as `role`. Keep each role, goal and backstory. The excerpt uses the model identifier from the V2 profiles. Choose a model your account can access.
 
-The research_and_blog_crew Crew is composed of multiple AI agents, each with unique roles, goals, and tools. These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve complex objectives. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
+```yaml
+report_generator:
+  llm: "groq/openai/gpt-oss-120b"
+  # Keep the existing fields here.
 
-## Support
+blog_writer:
+  llm: "groq/openai/gpt-oss-120b"
+  # Keep the existing fields here.
+```
 
-For support, questions, or feedback regarding the ResearchAndBlogCrew Crew or crewAI.
-- Visit our [documentation](https://docs.crewai.com)
-- Reach out to us through our [GitHub repository](https://github.com/joaomdmoura/crewai)
-- [Join our Discord](https://discord.com/invite/X4JWnZnxPb)
-- [Chat with our docs](https://chatg.pt/DWjSBZn)
+A key supplies credentials. The `llm` field selects which provider and model each agent requests. See [CrewAI model configuration](https://docs.crewai.com/en/concepts/llms).
 
-Let's create wonders together with the power and simplicity of crewAI.
+## Generate and inspect the article
+
+The output path is fixed. Copy the current sample outside the project if you want to keep it before running again.
+
+```powershell
+uv run --locked --env-file .env run_crew
+Get-Item .\blogs\blog.md | Select-Object LastWriteTime, Length
+Get-Content .\blogs\blog.md -TotalCount 12 -Encoding utf8
+```
+
+A sample already exists, so check the command exit status and modification time. To see what changed, run `git --no-pager diff -- blogs/blog.md`.
+
+## Try one change at a time
+
+| Experiment | Edit | What to check |
+| --- | --- | --- |
+| Change the subject | In [main.py](src/research_and_blog_crew/main.py), replace `AI agents in coding` with `How a browser remembers a login`. | Does the title and opening reflect the new topic? |
+| Change the reader | Adjust `blog_writer.backstory` in [agents.yaml](src/research_and_blog_crew/config/agents.yaml) and the audience in [tasks.yaml](src/research_and_blog_crew/config/tasks.yaml). | Does the vocabulary suit the new reader? |
+| Shorten the blog | Change both `description` and `expected_output` for `blog_writing_task`. | Are the main ideas still present? The word count is a target. |
+| Keep the report | Set `output_file="blogs/report.md"` on the first task in [crew.py](src/research_and_blog_crew/crew.py). | After the next successful run, compare the two files for missing or invented claims. |
+
+The last experiment requires a code edit. Out of the box, only the article has a configured output path.
