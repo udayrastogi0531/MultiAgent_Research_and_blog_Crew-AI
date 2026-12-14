@@ -1,54 +1,43 @@
-# ReaseachAndBlogCrew Crew
+# OpenAI variant · CrewAI 1.3.0
 
-Welcome to the ReaseachAndBlogCrew Crew project, powered by [crewAI](https://crewai.com). This template is designed to help you set up a multi-agent AI system with ease, leveraging the powerful and flexible framework provided by crewAI. Our goal is to enable your agents to collaborate effectively on complex tasks, maximizing their collective intelligence and capabilities.
+[All versions](../README.md) · [Sample article](blogs/blog.md) · [Source package](src/reaseach_and_blog_crew/)
 
-## Installation
+Use this version to study the same two tasks with an older dependency set. The [writer](src/reaseach_and_blog_crew/crew.py) saves the finished article to `blogs/blog.md`. The longer report stays in the workflow.
 
-Ensure you have Python >=3.10 <3.14 installed on your system. This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
+## Run separately
 
-First, if you haven't already, install uv:
+Start in a fresh PowerShell terminal at the repository root with [uv](https://docs.astral.sh/uv/getting-started/installation/) installed. The folder name contains spaces, so keep the quotes.
 
-```bash
-pip install uv
+```powershell
+Set-Location ".\research_and_blog_crew open ai"
+uv sync --locked --python 3.11
 ```
 
-Next, navigate to your project directory and install the dependencies:
+Create a local `.env` in this folder and add your own OpenAI key in your editor.
 
-(Optional) Lock the dependencies and install them by using the CLI command:
-```bash
-crewai install
-```
-### Customizing
-
-**Add your `OPENAI_API_KEY` into the `.env` file**
-
-- Modify `src/reaseach_and_blog_crew/config/agents.yaml` to define your agents
-- Modify `src/reaseach_and_blog_crew/config/tasks.yaml` to define your tasks
-- Modify `src/reaseach_and_blog_crew/crew.py` to add your own logic, tools and specific args
-- Modify `src/reaseach_and_blog_crew/main.py` to add custom inputs for your agents and tasks
-
-## Running the Project
-
-To kickstart your crew of AI agents and begin task execution, run this from the root folder of your project:
-
-```bash
-$ crewai run
+```dotenv
+OPENAI_API_KEY=replace_with_your_key
 ```
 
-This command initializes the reaseach_and_blog_crew Crew, assembling the agents and assigning them tasks as defined in your configuration.
+Check `git check-ignore .env` before committing local changes. The command should print `.env`. Then run the workflow. Provider usage may incur charges, and an existing sample can be overwritten.
 
-This example, unmodified, will run the create a `report.md` file with the output of a research on LLMs in the root folder.
+```powershell
+uv run --locked --env-file .env run_crew
+Get-Content .\blogs\blog.md -Encoding utf8 -TotalCount 10
+```
 
-## Understanding Your Crew
+## Why the spelling matters
 
-The reaseach_and_blog_crew Crew is composed of multiple AI agents, each with unique roles, goals, and tools. These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve complex objectives. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
+The package here is **`reaseach_and_blog_crew`**. That spelling is shared by three places. Changing just the folder breaks imports.
 
-## Support
+| Check | Current value |
+| --- | --- |
+| [Script mapping](pyproject.toml) | `run_crew` points to `reaseach_and_blog_crew.main:run` |
+| [Python import](src/reaseach_and_blog_crew/main.py) | `from reaseach_and_blog_crew.crew import ResearchAndBlogCrew` |
+| [Package directory](src/reaseach_and_blog_crew/) | `src/reaseach_and_blog_crew/` |
 
-For support, questions, or feedback regarding the ReaseachAndBlogCrew Crew or crewAI.
-- Visit our [documentation](https://docs.crewai.com)
-- Reach out to us through our [GitHub repository](https://github.com/joaomdmoura/crewai)
-- [Join our Discord](https://discord.com/invite/X4JWnZnxPb)
-- [Chat with our docs](https://chatg.pt/DWjSBZn)
+## Compare two drafts
 
-Let's create wonders together with the power and simplicity of crewAI.
+The [main variant](../research_and_blog_crew/README.md) has a separate environment and a different lockfile. Both versions start with `AI agents in coding` and use the same [roles](src/reaseach_and_blog_crew/config/agents.yaml) and [task prompts](src/reaseach_and_blog_crew/config/tasks.yaml). Neither Python variant pins a model inside those prompts.
+
+Read [Code Buddy Robots](blogs/blog.md) alongside [Coding Playgrounds](../research_and_blog_crew/blogs/blog.md). Which analogy explains an agent’s action most clearly? Which claims need a source? The samples do not record the exact model or generation settings, so they cannot establish which model performs better.
